@@ -1,0 +1,44 @@
+---
+globs: *_test.go,test_*.go
+description: Правила для написания тестов на Go
+---
+
+# Go Testing Rules
+
+При написании тестов следуй этим правилам:
+
+## Структура тестов
+- Используй табличные тесты для множественных случаев
+- Группируй связанные тесты в подтесты с `t.Run()`
+- Используй `t.Helper()` для вспомогательных функций
+- Называй тесты описательно: `TestFunctionName_Scenario_ExpectedResult`
+
+## HTTP тестирование
+- Используй `httptest.NewRecorder()` для тестирования HTTP обработчиков
+- Проверяй статус код, заголовки и тело ответа
+- Тестируй различные HTTP методы
+- Используй `httptest.NewServer()` для интеграционных тестов
+
+## Пример HTTP теста:
+```go
+func TestHelloHandler(t *testing.T) {
+    req := httptest.NewRequest(http.MethodGet, "/", nil)
+    w := httptest.NewRecorder()
+    
+    helloHandler(w, req)
+    
+    if w.Code != http.StatusOK {
+        t.Errorf("Expected status %d, got %d", http.StatusOK, w.Code)
+    }
+    
+    expected := "Привет мир"
+    if w.Body.String() != expected {
+        t.Errorf("Expected %q, got %q", expected, w.Body.String())
+    }
+}
+```
+
+## Покрытие кода
+- Стремись к высокому покрытию кода тестами
+- Используй `go test -cover` для проверки покрытия
+- Тестируй как успешные, так и ошибочные сценарии

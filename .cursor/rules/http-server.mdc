@@ -1,0 +1,39 @@
+---
+globs: *.go
+description: Правила для разработки HTTP серверов на Go
+---
+
+# HTTP Server Development Rules
+
+При разработке HTTP серверов следуй этим правилам:
+
+## Обработчики запросов
+- Всегда проверяй HTTP метод в начале обработчика
+- Используй `http.Error()` для возврата ошибок клиенту
+- Устанавливай правильный `Content-Type` заголовок
+- Для русского текста используй `text/plain; charset=utf-8`
+
+## Безопасность
+- Валидируй входные данные
+- Ограничивай размер тела запроса
+- Используй HTTPS в продакшене
+- Не логируй чувствительные данные
+
+## Производительность
+- Используй пулы соединений
+- Настрой таймауты для запросов
+- Кэшируй статические ресурсы
+- Мониторь использование памяти
+
+## Пример структуры обработчика:
+```go
+func handler(w http.ResponseWriter, r *http.Request) {
+    if r.Method != http.MethodGet {
+        http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+        return
+    }
+    
+    w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+    fmt.Fprint(w, "Response")
+}
+```
